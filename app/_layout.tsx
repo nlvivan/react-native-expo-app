@@ -1,29 +1,40 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { SessionProvider, useSession } from "@/context/AuthContext";
+import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { Redirect, Slot } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import "../global.css";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+function Header() {
+  const { currentTheme } = useTheme();
+  const { session, isLoading } = useSession();
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
+  if (session && !isLoading) {
+    return (
+      <>
+        <StatusBar
+          style={currentTheme === "dark" ? "light" : "dark"}
+          backgroundColor={currentTheme === "dark" ? "#111827" : "#FFFFFF"}
+        />
+        <Redirect href="/(app)" />
+      </>
+    );
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <StatusBar
+      style={currentTheme === "dark" ? "light" : "dark"}
+      backgroundColor={currentTheme === "dark" ? "#111827" : "#FFFFFF"}
+    />
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SessionProvider>
+      <ThemeProvider>
+        <Header />
+        <Slot />
+      </ThemeProvider>
+    </SessionProvider>
   );
 }
